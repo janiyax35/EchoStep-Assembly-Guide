@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart bag case assembly</title>
+<meta name="description" content="Interactive 3D step-by-step assembly guide for the EchoStep smart bag: main box with ESP32, ultrasonic sensor, buzzer, LED, button and vibration module, plus the battery box.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* colours: light, dark */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e9f3ee);--soft:light-dark(#4a4f57,#a8b8b0);
+  --green:#00a862;--mist:light-dark(#eafaf2,#0e2219);--line:light-dark(#d5e6dd,#1f3a2d);--card:light-dark(#ffffff,#0b1a13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.top{background:var(--green);color:#fff}
+.top h1{font-size:clamp(30px,4.4vw,48px)}
+.top p{margin:8px 0 18px;max-width:62ch;color:#eafff4}
+.stage{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;max-width:1240px}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.view{position:relative;background:var(--mist);border-radius:14px;overflow:hidden;height:clamp(340px,62vh,620px);touch-action:none}
+.view canvas{display:block;width:100%;height:100%}
+#tag{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:var(--bg);font:600 13px/1.2 Inter,sans-serif;
+  padding:6px 9px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-140%);opacity:0;transition:opacity .25s}
+#tag::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:var(--ink)}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-weight:500}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--soft)}
+.card{background:var(--card);color:var(--ink);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.card .n{font-size:14px;color:var(--soft);font-weight:500}
+.card h2{font-size:clamp(24px,2.6vw,32px)}
+.card p{margin:0}
+.card ul{margin:0;padding-left:20px}
+.card li{margin:3px 0}
+.bar{height:6px;background:var(--mist);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .4s}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.go{background:var(--green);border-color:var(--green);color:#fff}
+button:focus-visible,label:focus-within{outline:3px solid var(--green);outline-offset:2px}
+label.tg{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px;cursor:pointer}
+label.tg input{width:20px;height:20px;accent-color:var(--green)}
+.steps{max-width:1240px}
+.steps h2{font-size:clamp(26px,3vw,34px);margin-bottom:14px}
+ol.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+ol.list button{width:100%;text-align:left;display:flex;gap:10px;align-items:center;font-weight:500;padding:10px 12px;min-height:52px}
+ol.list b{font-family:"Space Grotesk",sans-serif;color:var(--green);min-width:1.6em}
+ol.list button[aria-current=step]{border-color:var(--green);background:var(--mist)}
+.kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;max-width:1240px;border-top:1px solid var(--line)}
+.kit h3{font-size:22px;margin-bottom:8px}
+.kit ul{margin:0;padding-left:20px}
+.kit p{margin:0;color:var(--soft)}
+.foot{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+.foot p{margin:0;max-width:1240px}
+@media(prefers-reduced-motion:reduce){.bar i,#tag{transition:none}}
+</style>
+</head>
+<body>
+<section class="band top">
+  <h1>Smart bag case assembly</h1>
+  <p>Build the main box and the battery box in 16 steps. Each part flies into place and the new part is marked in green. Drag to turn the model, scroll or pinch to zoom.</p>
+  <div class="stage">
+    <div class="view" id="view">
+      <div id="load">Loading 3D models…</div>
+      <div id="tag"></div>
+      <div class="hint">Drag to turn · scroll to zoom</div>
+    </div>
+    <div class="card" aria-live="polite">
+      <div class="n" id="num">Step 1 of 16</div>
+      <div class="bar"><i id="prog"></i></div>
+      <h2 id="ttl">Start with the main box</h2>
+      <div id="txt"></div>
+      <label class="tg"><input type="checkbox" id="xray"> See-through box</label>
+      <div class="ctl">
+        <button id="prev" aria-label="Previous step">Back</button>
+        <button id="play" class="go">Play all</button>
+        <button id="next" aria-label="Next step">Next</button>
+        <button id="again">Replay step</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band steps">
+  <h2>All steps</h2>
+  <ol class="list" id="list"></ol>
+</section>
+
+<section class="band kit">
+  <div>
+    <h3>Printed parts (PETG)</h3>
+    <ul>
+      <li>Main box shell and back lid</li>
+      <li>Vibration module cover</li>
+      <li>4 spacer tubes (one file)</li>
+      <li>Battery box shell and lid</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Things to buy</h3>
+    <ul>
+      <li>4 × M3 × 30 mm countersunk screws (main box)</li>
+      <li>2 × M3 × 8 mm countersunk screws (battery box)</li>
+      <li>25 mm velcro strap, 25–30 cm</li>
+      <li>3-core cable, hot glue, superglue, foam tape</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Fit check</h3>
+    <p>In the 3D model, every part was placed at its measured size and checked against the box and every other part: nothing overlaps. Wires are not modelled, so leave them 3–4 cm long and route them along the walls.</p>
+  </div>
+</section>
+
+<footer class="band foot">
+  <p>EchoStep smart bag · 3D-printed enclosure assembly guide · © 2026 Janith Deshan</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+// lid stays a bit behind the box until step 11
+const LID_OFF = [0, 0, 48];
+// battery box is drawn next to the main box
+const BX = -72;
+const C = {printed: "#565d64", printed2: "#6b737b", light: "#a9b1b8"};
+// every part: colour, which box it belongs to (m = main, b = battery)
+// and t = [step, start offset, end offset] so it slides in on that step
+const parts = {
+  shell:        {c: C.printed,  g: "m", t: [[1, [0, 0, 60], [0, 0, 0]]]},
+  button_cap:   {c: "#2eaa55",  g: "m", t: [[2, [0, 0, -45], [0, 0, 0]]], label: "Push button"},
+  button_body:  {c: "#2b2f33",  g: "m", t: [[2, [0, 0, -45], [0, 0, 0]]]},
+  button_nut:   {c: "#c7ccd1",  g: "m", t: [[2, [0, 0, 40], [0, 0, 0]]]},
+  led:          {c: "#e0352b",  g: "m", t: [[3, [0, 0, 40], [0, 0, 0]]], label: "LED"},
+  buzzer:       {c: "#1a1c1e",  g: "m", t: [[4, [0, 0, 40], [0, 0, 0]]], label: "Buzzer"},
+  slide_switch: {c: "#d9dde1",  g: "m", t: [[5, [-25, 0, 35], [0, 0, 0]]], label: "Slide switch"},
+  sensor_board: {c: "#1f5fae",  g: "m", t: [[6, [0, 0, 45], [0, 0, 0]]], label: "Ultrasonic sensor"},
+  sensor_eyes:  {c: "#c9ced3",  g: "m", t: [[6, [0, 0, 45], [0, 0, 0]]]},
+  cable_main:   {c: "#333333",  g: "m", t: [[7, [0, -30, 0], [0, 0, 0]]], label: "Battery cable"},
+  dot_board:    {c: "#c99a4e",  g: "m", t: [[8, [0, 0, 60], [0, 0, 0]]], label: "Dot board + ESP32"},
+  esp32:        {c: "#22262a",  g: "m", t: [[8, [0, 0, 60], [0, 0, 0]]]},
+  board_parts:  {c: "#8a5a2b",  g: "m", t: [[8, [0, 0, 60], [0, 0, 0]]]},
+  spacers:      {c: C.light,    g: "m", t: [[9, [0, 0, 30], [0, 0, 0]]], label: "Spacers"},
+  lid:          {c: C.printed2, g: "m", t: [[10, [0, 0, 95], LID_OFF], [11, null, [0, 0, 0]]]},
+  vib_cover:    {c: C.light,    g: "m", t: [[10, [0, 0, 70], LID_OFF], [11, null, [0, 0, 0]]]},
+  vib_module:   {c: "#c0392b",  g: "m", t: [[10, [0, 32, 48], LID_OFF], [11, null, [0, 0, 0]]], label: "Vibration module"},
+  screws_main:  {c: "#d0d4d8",  g: "m", t: [[12, [0, 0, 35], [0, 0, 0]]], label: "4 × M3 × 30 screws"},
+  strap:        {c: "#1c1c1c",  g: "m", t: [[13, [80, 0, 0], [0, 0, 0]]], label: "Velcro strap"},
+  b_shell:      {c: C.printed,  g: "b", t: [[14, [0, 0, 60], [0, 0, 0]]]},
+  b_module:     {c: "#2f7d4f",  g: "b", t: [[14, [0, 0, 55], [0, 0, 0]]], label: "Battery module"},
+  cable_batt:   {c: "#333333",  g: "b", t: [[14, [0, -28, 0], [0, 0, 0]]]},
+  b_lid:        {c: C.printed2, g: "b", t: [[15, [0, 0, 14], [0, 0, 0]]], rx: [-38, 0], pv: [0, 102.8, 37.5], label: "Battery lid"},
+  screws_batt:  {c: "#d0d4d8",  g: "b", t: [[16, [0, 0, 25], [0, 0, 0]]], label: "2 × M3 × 8 screws"},
+};
+// these get see-through when x-ray is on
+const BOX_PARTS = ["shell", "lid", "b_shell", "b_lid"];
+
+// camera targets for the main box and battery box
+const M = [28, 41, 22], B = [BX + 24, 51, 20];
+// cam = [angle around, angle up, distance, target]
+const steps = [
+  {t: "Start with the main box", cam: [-150, 28, 175, M],
+   x: ["Print the main shell in PETG, front face down.", "Clean any strings out of the holes, especially the 10.4 mm button hole and the switch slot."]},
+  {t: "Fit the push button", cam: [-28, 14, 165, M], xr: 1,
+   x: ["Push the DS-316 button in from the front, through the 10.4 mm hole (bottom-left from the front).", "Screw its nut on from the inside and tighten gently.", "Solder 2 wires to its lugs and bend them sideways."]},
+  {t: "Fit the LED", cam: [160, 22, 165, M],
+   x: ["Push the 5 mm LED in from the inside so the dome comes out of the front.", "Add a drop of glue inside. Cut the legs short and solder the wires."]},
+  {t: "Fit the buzzer", cam: [165, 22, 165, M],
+   x: ["Press the buzzer into its printed ring, sound hole toward the grille.", "Add a drop of hot glue on the ring."]},
+  {t: "Fit the slide switch", cam: [215, 20, 160, M],
+   x: ["Slide the switch into its pocket on the left wall (seen from the front), knob through the 6.5 × 3.6 mm slot.", "Pins point toward the back. Glue the body in place."]},
+  {t: "Fit the ultrasonic sensor", cam: [195, 30, 170, M],
+   x: ["Push the eyes through the 2 big holes from inside. The sensor board rests on the 2 printed rings and the eyes stick out 4 mm.", "Add a dab of hot glue at the board's edges.", "Solder its 4 wires (VCC, TRIG, ECHO, GND) to the pins."]},
+  {t: "Bring in the battery cable", cam: [-30, -28, 165, M], xr: 1,
+   x: ["Push the 3-core cable through the 5 mm hole in the bottom wall.", "Tie a knot inside so it can't be pulled out.", "Now solder every wire to the dot board while the board is still outside the box."]},
+  {t: "Put in the dot board", cam: [200, 32, 185, M],
+   x: ["Lay the board on the 4 posts with the solder side toward the front and the ESP32 facing you.", "The ESP32's USB end goes to the bottom, in line with the USB notch."]},
+  {t: "Add the 4 spacers", cam: [200, 34, 175, M],
+   x: ["Stand one printed spacer tube on each corner hole of the dot board."]},
+  {t: "Vibration module into its cover", cam: [235, 18, 230, [28, 41, 50]],
+   x: ["Slide the vibration module into the cover from its open end, motor side out.", "Put tape on its solder side.", "Glue the cover to the inside of the lid. Its 2 small pegs go into 2 holes in the lid. The open end faces the top."]},
+  {t: "Close the lid", cam: [205, 22, 185, M],
+   x: ["Fold the wires in and lower the lid. The cover sits above the board's top area, next to the ESP32."]},
+  {t: "Screw it together", cam: [160, 30, 175, M],
+   x: ["Fit the 4 × M3 × 30 mm screws through the lid, the spacers and the board, into the posts.", "Each screw holds the lid and the board at the same time. Don't overtighten."]},
+  {t: "Fit the velcro strap", cam: [150, 18, 190, M],
+   x: ["Thread a 25 mm velcro strap through the 2 bars on the back.", "Wrap it around the bag's front strap. Any strap width works."]},
+  {t: "Battery module into its box", cam: [-150, 35, 210, B],
+   x: ["Put a strip of foam tape on the floor.", "Lay the module in, battery side down and circuit side up, with the micro-USB at the end that has the opening.", "Bring the cable out of the hole at the other end, where the UPS+ and UPS− pads are, and knot it inside."]},
+  {t: "Battery lid: hook end first", cam: [-120, 22, 210, B],
+   x: ["Slide the lid's hook into the window on the micro-USB end, then lower the other end.", "The window in the lid sits over the charging LEDs."]},
+  {t: "Screw the battery lid", cam: [-150, 32, 210, B],
+   x: ["Fit the 2 × M3 × 8 mm screws at the cable end. The device is done."]},
+];
+const N = steps.length;
+
+// step list at the bottom of the page
+const $ = id => document.getElementById(id);
+$("list").innerHTML = steps.map((s, i) => `<li><button data-i="${i}"><b>${i + 1}</b><span>${s.t}</span></button></li>`).join("");
+
+// three.js setup
+const view = $("view");
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+view.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 1, 3000);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x5a6670, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(-120, 200, -160); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.35); fill.position.set(150, 60, 200); scene.add(fill);
+
+// match the 3D background to the page colour (light / dark)
+function bg() {
+  const c = getComputedStyle(view).backgroundColor;
+  scene.background = new THREE.Color(c);
+}
+function size() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(size); ro.observe(view);
+
+// models.json has the vertices as int16 (mm x 100) + triangle indexes, base64
+function geo(rec) {
+  const raw = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0)).buffer;
+  const p16 = new Int16Array(raw(rec.p)), pos = new Float32Array(p16.length);
+  for (let i = 0; i < p16.length; i++) pos[i] = p16[i] / 100;
+  const idx = rec.w === 16 ? new Uint16Array(raw(rec.i)) : new Uint32Array(raw(rec.i));
+  let g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  const edges = new THREE.EdgesGeometry(g, 28);
+  g = g.toNonIndexed(); g.computeVertexNormals();
+  return [g, edges];
+}
+
+// make a mesh + outline for each part
+const objs = {};
+function build(data) {
+  for (const [k, p] of Object.entries(parts)) {
+    const [g, e] = geo(data[k]);
+    const mat = new THREE.MeshStandardMaterial({color: p.c, roughness: 0.6, metalness: 0.05, transparent: true});
+    const mesh = new THREE.Mesh(g, mat);
+    const line = new THREE.LineSegments(e, new THREE.LineBasicMaterial({color: 0x111417, transparent: true, opacity: 0.45}));
+    const pv = p.pv || [0, 0, 0];
+    const pivot = new THREE.Group(), inner = new THREE.Group();
+    inner.position.set(-pv[0], -pv[1], -pv[2]);
+    inner.add(mesh, line); pivot.add(inner);
+    const holder = new THREE.Group(); holder.add(pivot);
+    if (p.g === "b") holder.position.x = BX;
+    scene.add(holder);
+    g.computeBoundingBox();
+    const ctr = new THREE.Vector3(); g.boundingBox.getCenter(ctr);
+    objs[k] = {p, pivot, pv, mesh, line, mat, ctr};
+  }
+}
+
+// animation stuff
+let cur = 0, t0 = performance.now(), playing = false;
+const DUR = 1700, HOLD = 3200;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ease = x => x < 0.5 ? 4 * x * x * x : 1 - ((-2 * x + 2) ** 3) / 2;
+const lerp = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f);
+const cam = {from: null, to: null};
+
+// where a part should be at step s (null = not added yet)
+function state(o, s, f) {
+  let last = null, prevTo = null;
+  for (const e of o.p.t) {
+    if (e[0] > s) break;
+    prevTo = last ? last[2] : null; last = e;
+  }
+  if (!last) return null;
+  const rx = o.p.rx || [0, 0];
+  if (last[0] < s) return {off: last[2], rot: rx[1], fresh: false};
+  const start = last[1] || prevTo;
+  const isFirst = o.p.t[0] === last;
+  return {off: lerp(start, last[2], f), rot: isFirst ? rx[0] + (rx[1] - rx[0]) * f : rx[1], fresh: true};
+}
+
+// angle/distance -> camera position
+function sph(c) {
+  const [az, el, d, tg] = c, a = az * Math.PI / 180, e = el * Math.PI / 180;
+  return [tg[0] + d * Math.sin(a) * Math.cos(e), tg[1] + d * Math.sin(e), tg[2] - d * Math.cos(a) * Math.cos(e)];
+}
+
+// jump to a step and update the text on the right
+function go(i, keepPlay) {
+  cur = (i + N) % N; t0 = performance.now();
+  if (!keepPlay) setPlay(false);
+  const s = steps[cur];
+  cam.from = {p: camera.position.toArray(), t: controls.target.toArray()};
+  cam.to = {p: sph(s.cam), t: s.cam[3]};
+  $("num").textContent = `Step ${cur + 1} of ${N}`;
+  $("prog").style.width = ((cur + 1) / N * 100) + "%";
+  $("ttl").textContent = s.t;
+  $("txt").innerHTML = "<ul>" + s.x.map(l => `<li>${l}</li>`).join("") + "</ul>";
+  document.querySelectorAll("#list button").forEach(b => { if (+b.dataset.i === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+}
+
+function setPlay(on) { playing = on; $("play").textContent = on ? "Pause" : "Play all"; }
+
+// main loop
+const tag = $("tag"), v3 = new THREE.Vector3();
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!Object.keys(objs).length) return;
+  const el = now - t0, f = reduce ? 1 : Math.min(el / DUR, 1), fe = ease(f);
+  const s = cur + 1, xray = $("xray").checked || steps[cur].xr;
+  let labelled = null;
+  for (const [k, o] of Object.entries(objs)) {
+    const st = state(o, s, fe);
+    o.pivot.visible = !!st;
+    if (!st) continue;
+    o.pivot.position.set(o.pv[0] + st.off[0], o.pv[1] + st.off[1], o.pv[2] + st.off[2]);
+    o.pivot.rotation.x = st.rot * Math.PI / 180;
+    const box = BOX_PARTS.includes(k) && xray && !st.fresh;
+    o.mat.opacity = box ? 0.28 : 1; o.mat.depthWrite = !box; o.line.material.opacity = box ? 0.15 : 0.45;
+    // new part glows green for a moment
+    const glow = st.fresh && o.p.t[0][0] === s ? (0.5 + 0.5 * Math.sin(now / 180)) * 0.35 * (f < 1 ? 1 : Math.max(0, 1 - (el - DUR) / 1800)) : 0;
+    o.mat.emissive.setRGB(0, glow * 0.66, glow * 0.38);
+    if (st.fresh && o.p.label && !labelled) labelled = o;
+  }
+  // smooth camera move to the step's view
+  if (cam.to) {
+    const cf = reduce ? 1 : ease(Math.min(el / 1100, 1));
+    camera.position.fromArray(lerp(cam.from.p, cam.to.p, cf));
+    controls.target.fromArray(lerp(cam.from.t, cam.to.t, cf));
+    if (cf >= 1) cam.to = null;
+  }
+  controls.update();
+  // keep the label above the new part
+  if (labelled) {
+    v3.copy(labelled.ctr).applyMatrix4(labelled.mesh.matrixWorld).project(camera);
+    tag.textContent = labelled.p.label;
+    tag.style.left = ((v3.x + 1) / 2 * view.clientWidth) + "px";
+    tag.style.top = ((1 - v3.y) / 2 * view.clientHeight) + "px";
+    tag.style.opacity = v3.z < 1 ? 1 : 0;
+  } else tag.style.opacity = 0;
+  if (playing && el > DUR + HOLD) { if (cur < N - 1) go(cur + 1, true); else setPlay(false); }
+  renderer.render(scene, camera);
+}
+
+// buttons + arrow keys
+$("prev").onclick = () => go(cur - 1);
+$("next").onclick = () => go(cur + 1);
+$("again").onclick = () => go(cur, playing);
+$("play").onclick = () => { if (playing) setPlay(false); else { if (cur === N - 1) go(0, true); else t0 = performance.now() - DUR - HOLD; setPlay(true); } };
+$("list").onclick = e => { const b = e.target.closest("button"); if (b) { go(+b.dataset.i); view.scrollIntoView({block: "nearest", behavior: "smooth"}); } };
+addEventListener("keydown", e => { if (e.key === "ArrowRight") go(cur + 1); if (e.key === "ArrowLeft") go(cur - 1); });
+controls.addEventListener("start", () => { cam.to = null; });
+new MutationObserver(bg).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", bg);
+
+// load the models and show how much has downloaded
+(async () => {
+  try {
+    const r = await fetch("models.json");
+    const total = +r.headers.get("Content-Length") || 0, reader = r.body.getReader(), chunks = [];
+    let got = 0;
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      chunks.push(value); got += value.length;
+      $("load").textContent = `Loading 3D models… ${Math.round(got / 1024)} KB` + (total ? ` of ${Math.round(total / 1024)} KB` : "");
+    }
+    const data = JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));
+    build(data); bg(); size();
+    $("load").remove();
+    camera.position.fromArray(sph([-150, 28, 260, M])); controls.target.fromArray(M);
+    go(0);
+  } catch (err) {
+    $("load").textContent = "The 3D models could not load. Reload the page to try again.";
+  }
+})();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
